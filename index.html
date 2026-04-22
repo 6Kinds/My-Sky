@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>My Sky — Staff Toolkit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  background: linear-gradient(160deg, #B8D8F0 0%, #D4ECF8 50%, #EDF6FD 100%);
+  transition: background 0.65s ease;
+}
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* ── SPLASH ───────────────────────────────────────────────── */
+#splash {
+  min-height: 100vh; display: none; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center; padding: 40px 24px;
+  background: linear-gradient(160deg, #B8D8F0 0%, #D4ECF8 55%, #EDF6FD 100%);
+  cursor: pointer; -webkit-tap-highlight-color: transparent; transition: opacity 0.5s ease;
+}
+#splash.active { display: flex; }
+#splash.fade-out { opacity: 0; }
+.splash-title { font-size: 72px; font-weight: 900; color: #1A2E42; letter-spacing: -0.04em; line-height: 1; margin-bottom: 56px; }
+.splash-tagline { font-size: 26px; font-weight: 700; color: #1A2E42; opacity: 0.75; letter-spacing: -0.01em; margin-bottom: 64px; }
+.splash-tap { font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #1A2E42; opacity: 0.35; }
+.splash-dot { width: 6px; height: 6px; border-radius: 50%; background: #1A2E42; opacity: 0.25; margin: 16px auto 0; animation: pulse 2s ease-in-out infinite; }
+@keyframes pulse { 0%,100%{opacity:.2;transform:scale(1)} 50%{opacity:.5;transform:scale(1.3)} }
+
+/* ── HOME ─────────────────────────────────────────────────── */
+#home { max-width: 500px; margin: 0 auto; padding: 48px 18px 56px; }
+.wordmark { text-align: center; margin-bottom: 40px; }
+.wordmark h1 { font-size: 54px; font-weight: 900; color: #1A2E42; letter-spacing: -0.04em; line-height: 1; margin-bottom: 5px; }
+.wordmark .subtitle { font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #1A2E42; opacity: 0.38; }
+.grid-label { text-align: center; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #1A2E42; opacity: 0.4; margin-bottom: 12px; }
+.state-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+.state-card { border-radius: 20px; padding: 22px 16px 16px; cursor: pointer; border: 1px solid rgba(255,255,255,0.4); -webkit-tap-highlight-color: transparent; transition: transform 0.13s ease; user-select: none; position: relative; }
+.state-card:active { transform: scale(0.96); }
+.s-icon { font-size: 42px; margin-bottom: 10px; }
+.s-name { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; margin-bottom: 4px; }
+.s-descriptor { font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.62; }
+.s-chevron { position: absolute; bottom: 14px; right: 16px; font-size: 16px; opacity: 0.35; font-weight: 700; }
+
+/* ── NAV TILES ────────────────────────────────────────────── */
+.nav-tile { display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,0.28); border: 1px solid rgba(255,255,255,0.45); border-radius: 16px; padding: 16px 18px; margin-bottom: 10px; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform 0.13s ease; user-select: none; }
+.nav-tile:active { transform: scale(0.98); }
+.nav-tile-title { font-size: 15px; font-weight: 700; color: #1A2E42; letter-spacing: -0.01em; }
+.nav-tile-sub { font-size: 12px; color: #1A2E42; opacity: 0.5; margin-top: 2px; font-weight: 500; }
+.nav-tile-chevron { font-size: 16px; color: #1A2E42; opacity: 0.3; font-weight: 700; flex-shrink: 0; }
+.nav-tile.coming-soon { opacity: 0.55; cursor: default; }
+.nav-tile.coming-soon:active { transform: none; }
+.coming-soon-badge { font-size: 10px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; background: rgba(0,0,0,0.08); border-radius: 20px; padding: 3px 9px; color: #1A2E42; opacity: 0.6; flex-shrink: 0; }
+
+/* ── LEAD BY EXAMPLE ──────────────────────────────────────── */
+.lead-box { background: rgba(255,255,255,0.5); border: 1.5px solid rgba(255,255,255,0.75); border-radius: 18px; padding: 22px 20px; text-align: center; margin-bottom: 10px; box-shadow: 0 2px 24px rgba(26,46,66,0.07); }
+.lead-label { font-size: 10px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #1A2E42; opacity: 0.45; margin-bottom: 10px; }
+.lead-heading { font-size: 14px; font-weight: 700; color: #1A2E42; opacity: 0.6; margin-bottom: 10px; }
+.lead-formula { font-size: 17px; font-weight: 800; color: #1A2E42; line-height: 1.65; letter-spacing: -0.02em; }
+.lead-formula span { color: #1A2E42; opacity: 0.4; font-weight: 600; font-size: 15px; }
+
+/* ── STATE SCREEN: OPTION C EDITORIAL ────────────────────── */
+#state-screen { min-height: 100vh; }
+
+/* HEADER — centred, tall, gradient */
+.state-header {
+  padding: 22px 20px 0;
+  text-align: center;
+}
+.hdr-back {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 13px; font-weight: 700; cursor: pointer;
+  background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.32);
+  border-radius: 30px; padding: 7px 15px;
+  -webkit-tap-highlight-color: transparent;
+  float: left; margin-bottom: 0;
+}
+.hdr-back:active { opacity: 0.6; }
+.hdr-clearfix { clear: both; padding-top: 20px; }
+.hdr-icon { font-size: 52px; line-height: 1; margin-bottom: 8px; }
+.hdr-name { font-size: 46px; font-weight: 900; letter-spacing: -0.04em; line-height: 1; margin-bottom: 10px; }
+.hdr-descriptor-pill {
+  display: inline-block;
+  background: rgba(255,255,255,0.55);
+  border: 1px solid rgba(255,255,255,0.7);
+  border-radius: 30px; padding: 5px 16px;
+  font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+  color: #1A2E42; margin-bottom: 22px;
+}
+
+/* MEANING + NOTES — left aligned below centred header */
+.hdr-body { text-align: left; margin-top: 4px; }
+.hdr-meaning { font-size: 15px; line-height: 1.7; opacity: 0.92; margin-bottom: 14px; background: rgba(255,255,255,0.22); border-radius: 12px; padding: 13px 15px; }
+.hdr-note {
+  background: rgba(0,0,0,0.1);
+  border-left: 3px solid rgba(255,255,255,0.4);
+  border-radius: 0 10px 10px 0;
+  padding: 10px 14px; font-size: 13px; line-height: 1.6; opacity: 0.88;
+  margin-bottom: 14px;
+}
+.hdr-safeguarding {
+  background: rgba(200,150,0,0.2); border: 1px solid rgba(255,210,0,0.4);
+  border-radius: 10px; padding: 12px 14px; font-size: 13px; line-height: 1.55;
+  margin-bottom: 14px;
+}
+.hdr-misreport {
+  background: rgba(0,0,0,0.1);
+  border-left: 3px solid rgba(255,255,255,0.4);
+  border-radius: 0 10px 10px 0;
+  padding: 10px 14px; font-size: 13px; line-height: 1.6; opacity: 0.88;
+  margin-bottom: 14px;
+}
+
+/* GOAL — embedded box in header */
+.hdr-goal {
+  background: rgba(255,255,255,0.28);
+  border-radius: 12px; padding: 13px 15px; margin-bottom: 22px;
+}
+.hdr-goal-label { font-size: 10px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.5; margin-bottom: 5px; }
+.hdr-goal-text { font-size: 15px; font-weight: 800; line-height: 1.45; opacity: 0.95; letter-spacing: -0.01em; }
+
+/* SIGNS & REASONS — tinted shelf, still part of gradient zone */
+.ref-strip-zone { background: rgba(255,255,255,0.32); border-top: 1px solid rgba(255,255,255,0.35); }
+.ref-strip { display: flex; }
+.ref-strip-btn {
+  flex: 1; padding: 13px 20px; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  display: flex; justify-content: space-between; align-items: center; user-select: none;
+}
+.ref-strip-btn:first-child { border-right: 1px solid rgba(255,255,255,0.18); }
+.ref-strip-btn:active { opacity: 0.7; }
+.ref-strip-label { font-size: 12px; font-weight: 700; opacity: 0.75; }
+.ref-strip-toggle { font-size: 16px; opacity: 0.45; line-height: 1; }
+.ref-panel { display: none; padding: 10px 20px 14px; border-top: 1px solid rgba(255,255,255,0.2); }
+.ref-panel.open { display: block; }
+.ref-item { display: flex; gap: 9px; align-items: flex-start; margin-bottom: 7px; font-size: 13px; line-height: 1.5; opacity: 0.85; }
+.ref-dot { width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: 0.4; margin-top: 6px; flex-shrink: 0; }
+
+/* STRATEGIES ZONE — pure white */
+.strategies-zone { background: #ffffff; padding: 22px 20px 70px; }
+.strat-label { font-size: 10px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.4; margin-bottom: 12px; }
+
+.strat-card { border-radius: 14px; margin-bottom: 10px; overflow: hidden; border: 1px solid rgba(255,255,255,0.3); }
+.strat-card-hdr { display: flex; justify-content: space-between; align-items: center; padding: 16px 18px; cursor: pointer; -webkit-tap-highlight-color: transparent; user-select: none; }
+.strat-card-hdr:active { opacity: 0.82; }
+.strat-card-name { font-size: 15px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.3; padding-right: 12px; }
+.strat-card-toggle { font-size: 20px; opacity: 0.55; line-height: 1; flex-shrink: 0; }
+.strat-card-body { display: none; padding: 2px 18px 18px; }
+.strat-card-body.open { display: block; }
+
+.strat-micro { font-size: 10px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.5; margin: 14px 0 6px; }
+.strat-text { font-size: 14px; line-height: 1.65; opacity: 0.9; }
+.strat-phrase { border-radius: 9px; padding: 10px 13px; margin-bottom: 6px; font-size: 13.5px; line-height: 1.55; font-style: italic; background: rgba(255,255,255,0.45); }
+.strat-tip { border-left: 3px solid rgba(0,0,0,0.12); border-radius: 0; padding: 9px 13px; margin-top: 12px; font-size: 13px; line-height: 1.55; opacity: 0.82; background: rgba(0,0,0,0.04); }
+.strat-technique { border-radius: 9px; padding: 10px 13px; margin-bottom: 6px; background: rgba(255,255,255,0.45); }
+.tech-name { font-size: 13px; font-weight: 700; margin-bottom: 3px; }
+.tech-desc { font-size: 13px; line-height: 1.5; opacity: 0.85; }
+
+.escalation-box { background: rgba(0,0,0,0.04); border: 1px solid rgba(0,0,0,0.08); border-radius: 12px; padding: 14px 16px; margin-top: 16px; }
+.esc-label { font-size: 10px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.4; margin-bottom: 6px; }
+.esc-text { font-size: 13.5px; line-height: 1.6; opacity: 0.82; }
+
+/* ── HOW MY SKY WORKS ─────────────────────────────────────── */
+#howworks-screen { max-width: 560px; margin: 0 auto; padding: 22px 16px 70px; }
+.hw-back { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; cursor: pointer; background: rgba(255,255,255,0.35); border: 1px solid rgba(26,46,66,0.15); border-radius: 30px; padding: 7px 15px; -webkit-tap-highlight-color: transparent; color: #1A2E42; margin-bottom: 22px; }
+.hw-back:active { opacity: 0.6; }
+.hw-page-title { font-size: 32px; font-weight: 900; color: #1A2E42; letter-spacing: -0.04em; line-height: 1.1; margin-bottom: 24px; }
+.hw-card { background: rgba(255,255,255,0.35); border: 1px solid rgba(255,255,255,0.55); border-radius: 16px; padding: 18px 18px; margin-bottom: 12px; color: #1A2E42; }
+.hw-card-title { font-size: 17px; font-weight: 900; letter-spacing: -0.02em; color: #1A2E42; margin-bottom: 8px; }
+.hw-card-text { font-size: 14px; line-height: 1.65; opacity: 0.82; margin-bottom: 0; }
+.hw-card-text p { margin-bottom: 8px; }
+.hw-card-text p:last-child { margin-bottom: 0; }
+.hw-list { list-style: none; padding: 0; margin: 10px 0 0; }
+.hw-list li { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.6; color: #1A2E42; opacity: 0.82; margin-bottom: 8px; }
+.hw-list li:last-child { margin-bottom: 0; }
+.hw-list li::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #1A2E42; opacity: 0.35; margin-top: 7px; flex-shrink: 0; }
+.hw-list-standalone { margin-top: 12px; }
+.hw-display-card { background: #1A2E42; border-radius: 18px; padding: 24px 20px; margin-bottom: 12px; text-align: center; }
+.hw-display-label { font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.5); margin-bottom: 12px; }
+.hw-display-question { font-size: 28px; font-weight: 900; color: #ffffff; letter-spacing: -0.03em; line-height: 1.1; margin-bottom: 16px; }
+.hw-display-tip { font-size: 13px; line-height: 1.6; color: rgba(255,255,255,0.65); text-align: left; background: rgba(255,255,255,0.08); border-radius: 10px; padding: 10px 13px; }
+.hw-note { background: rgba(255,255,255,0.3); border-left: 3px solid rgba(26,46,66,0.18); border-radius: 0; padding: 10px 14px; font-size: 13px; line-height: 1.6; color: #1A2E42; opacity: 0.78; margin-top: 10px; }
+
+/* ── WELLBEING ────────────────────────────────────────────── */
+#wellbeing-screen { max-width: 560px; margin: 0 auto; padding: 22px 16px 70px; }
+.wb-wrap { min-height: 60vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px 20px; }
+.wb-badge { display: inline-block; background: rgba(255,255,255,0.4); border: 1px solid rgba(255,255,255,0.6); border-radius: 20px; padding: 5px 14px; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #1A2E42; opacity: 0.5; margin-bottom: 20px; }
+.wb-title { font-size: 26px; font-weight: 900; color: #1A2E42; letter-spacing: -0.03em; margin-bottom: 10px; }
+.wb-text { font-size: 15px; color: #1A2E42; opacity: 0.6; line-height: 1.65; max-width: 320px; }
+
+@keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+.fade { animation: fadeUp 0.28s ease forwards; }
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash" class="active" onclick="hideSplash()">
+  <div>
+    <div class="splash-title">My Sky</div>
+    <div class="splash-tagline">How is your Sky?</div>
+    <div class="splash-tap">Tap to open</div>
+    <div class="splash-dot"></div>
+  </div>
+</div>
+
+<!-- HOME -->
+<div id="home" class="screen">
+  <div class="wordmark fade">
+    <h1>My Sky</h1>
+    <div class="subtitle">Staff Toolkit</div>
+  </div>
+  <div class="grid-label">Tap an icon to open its toolkit</div>
+  <div class="state-grid" id="state-grid"></div>
+  <div id="nav-tiles"></div>
+  <div class="lead-box">
+    <div class="lead-label">Lead by example</div>
+    <div class="lead-heading">Share your own Sky with children</div>
+    <div class="lead-formula">"I'm feeling <span>[emotion]</span>,<br>because <span>[reason]</span>,<br>so I'm going to <span>[action]</span>"</div>
+  </div>
+</div>
+
+<!-- STATE SCREEN -->
+<div id="state-screen" class="screen">
+  <div id="state-header-zone">
+    <div class="state-header" id="state-header"></div>
+    <div class="ref-strip-zone" id="ref-strip-zone">
+      <div class="ref-strip" id="ref-strip"></div>
+      <div id="ref-panels"></div>
+    </div>
+  </div>
+  <div class="strategies-zone" id="strategies-zone"></div>
+</div>
+
+<!-- HOW MY SKY WORKS -->
+<div id="howworks-screen" class="screen">
+  <div style="max-width:560px;margin:0 auto;padding:22px 18px 70px;">
+    <button class="hw-back" onclick="showHome()">&#8592; Back</button>
+    <div class="hw-page-title">How My Sky Works</div>
+
+    <div class="hw-card">
+      <div class="hw-card-title">Who this toolkit is for</div>
+      <div class="hw-card-text">My Sky is designed for the entire school — not just pastoral staff. These toolkits can be used by any staff role, whether you're a caretaker, class teacher, librarian or school cook.</div>
+      <div class="hw-note">Use the phrases as prompts, not scripts. Adapt them to your own way of communicating or to the child in front of you.</div>
+    </div>
+
+    <div class="hw-card">
+      <div class="hw-card-title">The purpose of My Sky</div>
+      <div class="hw-card-text">Helping staff support each child's mental health by giving children a universal language to express themselves.</div>
+    </div>
+
+    <div class="hw-card">
+      <div class="hw-card-title">How it works</div>
+      <ul class="hw-list">
+        <li>My Sky is designed to be part of everyday conversations — in the classroom, in the corridors or on the playground.</li>
+        <li>My Sky is about supporting children in every weather state — from Sunny to Storm — not just when they are struggling.</li>
+      </ul>
+    </div>
+
+    <div class="hw-display-card">
+      <div class="hw-display-label">It all starts with four words</div>
+      <div class="hw-display-question">"How is your Sky?"</div>
+      <div class="hw-display-tip">&#128161; Notice we avoid asking "How is your Sky <em>today</em>?" — feelings can change throughout the day, and you may get a different answer each time you ask.</div>
+    </div>
+
+    <div class="hw-card">
+      <div class="hw-card-title">What to expect</div>
+      <ul class="hw-list">
+        <li>Most children will spend the vast majority of their time moving between Sunny and Passing Clouds. These capture the everyday fluctuations of life.</li>
+        <li>Rain and Storm are important indicators to help us spot the signs of serious struggles early and understand the level of support a child needs.</li>
+      </ul>
+    </div>
+
+    <div class="hw-card">
+      <div class="hw-card-title">Duration</div>
+      <div class="hw-card-text">The most accurate indicator of which state a child is truly in is duration — how long or consistently are they telling you they feel a certain way.</div>
+      <div class="hw-note">Some children may report Passing Clouds as Rain, or Rain as Storm, because of the intensity of their feelings in the moment. Always explore the reason behind the feeling and check in again later.</div>
+    </div>
+
+    <div class="hw-card">
+      <div class="hw-card-title">If you're ever unsure</div>
+      <div class="hw-card-text">The answer is usually simpler than you think:</div>
+      <ul class="hw-list hw-list-standalone">
+        <li>Notice how the child seems</li>
+        <li>Say something kind</li>
+        <li>Tell someone else what you've spotted</li>
+      </ul>
+      <div class="hw-note" style="margin-top:10px;">That is My Sky working.</div>
+    </div>
+  </div>
+</div>
+
+<!-- WHY MY SKY WORKS -->
+<div id="whyworks-screen" class="screen">
+  <div style="max-width:560px;margin:0 auto;padding:22px 18px 70px;">
+    <button class="hw-back" onclick="showHome()">&#8592; Back</button>
+    <div class="hw-page-title">Why My Sky Works</div>
+
+    <div class="hw-card">
+      <div class="hw-card-title">What My Sky builds</div>
+      <div class="hw-card-text">My Sky builds the key skills of recognising, communicating and responding to emotions — the building blocks of resilience.</div>
+      <ul class="hw-list hw-list-standalone">
+        <li><strong>Emotional intelligence</strong> — awareness, control and expression of emotions</li>
+        <li><strong>Emotional resilience</strong> — healthy responses and adaptations to difficult situations</li>
+        <li><strong>Self-awareness</strong> — understanding thoughts, feelings and behaviours and their impact on others</li>
+        <li><strong>Intrapersonal skills</strong> — self-confidence, emotional regulation and self-discipline</li>
+      </ul>
+    </div>
+
+    <div class="hw-card">
+      <div class="hw-card-title">The Mental Health Continuum</div>
+      <div class="hw-card-text">My Sky is grounded in the Mental Health Continuum model, which reframes mental health not as something you either have or don't have — but as a dynamic state that fluctuates every day.</div>
+      <ul class="hw-list hw-list-standalone">
+        <li>Mental health moves along a spectrum — from Flourishing to Crisis — influenced by what's happening around us and inside us.</li>
+        <li>My Sky brings this model to life in a way children, staff and parents can all understand and use.</li>
+        <li>By making the spectrum visible, we can respond earlier, more accurately, and more consistently.</li>
+      </ul>
+    </div>
+
+    <div class="hw-card">
+      <div class="hw-card-title">"Name it to Tame it"</div>
+      <div class="hw-card-text">When children put words to feelings, it activates the rational part of the brain — the prefrontal cortex — which helps shift focus away from the emotional, reactive brain. My Sky gives children the language to do this naturally, in everyday moments.</div>
+    </div>
+
+    <div class="hw-card">
+      <div class="hw-card-title">Collective wellbeing</div>
+      <div class="hw-card-text">Mental health isn't something we navigate alone. By giving families and schools a shared emotional language, My Sky turns wellbeing into something we care for together — not separately.</div>
+      <ul class="hw-list hw-list-standalone">
+        <li>When children see adults modelling emotional expression consistently, it creates trust and emotional safety.</li>
+        <li>Our mental health improves most when we are supported by others — and when we support each other.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- STAFF WELLBEING -->
+<div id="wellbeing-screen" class="screen">
+  <button class="hw-back" onclick="showHome()">&#8592; Back</button>
+  <div class="wb-wrap">
+    <div class="wb-badge">Coming Soon</div>
+    <div class="wb-title">Staff Wellbeing</div>
+    <div class="wb-text">Guidance on looking after each other and collective care across your school is on its way. Check back soon.</div>
+  </div>
+</div>
+
+<script>
+var D = {
+  sunny: {
+    name:"Sunny", icon:"&#9728;&#65039;", descriptor:"Thriving",
+    gradient:"linear-gradient(160deg,#FFE040 0%,#FFC200 100%)",
+    heroText:"#3A2A00",
+    stratGradient:"linear-gradient(135deg,#FFD000 0%,#FFB800 100%)",
+    stratText:"#3A2A00",
+    stratZoneLabelColor:"#7A5500",
+    meaning:"Sunny represents a child feeling like their usual self and they can function to the best of their abilities. They can engage in activities, connect with others and regulate their emotions as well as they can. They are not held back by negative thoughts or feelings and their own personality shines through.",
+    note:"Sunny looks different in every child. Some are naturally more energetic, social and enthusiastic. Others are quieter and more reserved but equally settled. Always compare a child to their usual self, not to an idea of what happy looks like.",
+    goal:"Help children appreciate feeling Sunny. Show them that positive feelings are just as important to share as difficult ones.",
+    signs:["Calm, settled and engaged in activities","Socialising and connecting with friends in their usual way","Able to concentrate and participate in the day","Emotionally regulated, handling small frustrations or disappointments as they normally would","Simply seems like themselves"],
+    strategies:[
+      {name:"Celebrate the Feeling",
+        what:"When a child tells you they are feeling Sunny, simply responding with anything that celebrates their Sunny feeling builds a positive association with being open about emotions.",
+        why:"Your positive energy can validate and even amplify their Sunny feelings. A positive reaction from you builds a child's self-confidence and creates a moment of connection that proves feelings are worth sharing.",
+        say:['"Thank you for sharing your sunshine, it\'s made my day."','"Yay! That\'s so good to hear."','"I love seeing you shine like this."','"It makes me feel sunny just seeing how sunny you are."','"You\'ve had a busy day and you\'re still feeling bright — I\'m really proud of you."']},
+      {name:"Identify What's Helping Their Sunny Feeling",
+        what:"Ask the child what might be contributing to their Sunny feeling. Help them connect the positive feeling to something concrete: a person, an activity or a small moment in their day. It's okay if they can't think of the answer immediately — even one question plants a seed.",
+        why:"When children learn to identify what brings them joy, they can begin to seek it out intentionally. This builds a mental habit similar to practising gratitude, one with a lasting positive impact on thought patterns, emotional resilience and overall happiness.",
+        say:['"What\'s made today feel good so far?"','"What\'s been the sunniest part of your day?"','"Is there something, or someone, that\'s helped you feel bright?"','"What are your favourite ways to bring out your sunshine?"','"Can you think of one little thing that made the sun come out today?"','"What made you smile today?"','"Can you write down or think of three things that helped you feel Sunny?"'],
+        tip:"You don't need a full conversation. Even asking one question and listening properly is enough."},
+      {name:"Describe It In Their Own Words",
+        what:"Ask the child to describe their Sunny feeling in their own way. It doesn't need to be articulate or in full sentences — even just a few words, a colour or a feeling is enough. The act of expressing the feeling matters more than the words they use.",
+        why:"By putting their own words to feelings, this builds emotional vocabulary over time. Children who can describe their emotions are better equipped to manage them, share them and ask for support when they need it.",
+        say:['"What does it feel like when you\'re Sunny?"','"If you had to give this feeling another name, what would you call it?"','"Can you describe this feeling in three words?"','"What is the best part of feeling Sunny?"','"What colour does Sunny feel like to you?"','"What song would match how you\'re feeling right now?"','"If you could describe Sunny to someone who\'d never felt it, what would you say?"']},
+      {name:"Share the Sunshine",
+        what:"Encourage the child to use their Sunny feeling to brighten someone else's day. This is particularly powerful in a school environment where one child's mood genuinely affects the room around them.",
+        why:"This builds empathy, social connection and a sense of purpose — all of which reinforce the Sunny feeling itself. It also plants the idea that wellbeing is something we can contribute to in others, not just manage in ourselves.",
+        say:['"When you\'re feeling this bright, you can really light up the room. Is there someone feeling a bit cloudy you could share some sunshine with today?"','"How could you use your sunshine to brighten someone else\'s day?"','"Is there someone who might need a bit of your sunshine today?"']},
+      {name:"Capture It — Create a Sunlight Jar",
+        what:"Invite the child to write or draw what made them feel Sunny on a strip of paper and add it to their Sunlight Jar — a personal jar kept in the classroom with their name on it. On days when they are feeling Cloudy, Rainy or Stormy, the jar can be opened together to gently remind the child of what brings them joy, comfort or calm.",
+        why:"The Sunlight Jar is a tangible anchor to positive experience. On difficult days, children often struggle to believe they have ever felt good or will again. A physical, personal reminder can be a powerful support — and the act of creating it on good days reinforces the habit of noticing what's working.",
+        tip:"The jar works best when built up gradually and referred to naturally — not introduced as a formal exercise. Let it grow organically.",
+        say:[]}
+    ]
+  },
+
+  clouds: {
+    name:"Passing Clouds", icon:"&#9925;", descriptor:"Unsettled",
+    gradient:"linear-gradient(160deg,#3E88B8 0%,#6AAED4 45%,#AADAF0 100%)",
+    heroText:"#082030",
+    stratGradient:"linear-gradient(135deg,#4A92C0 0%,#74B8D8 100%)",
+    stratText:"#082030",
+    stratZoneLabelColor:"#0A3050",
+    meaning:"Passing Clouds represents the normal emotional ups and downs of daily life: mild wobbles, frustrations, worries or low moments that come and go. The key word is Passing. These feelings are temporary, we all feel them and they are part of everyday life. They are not a sign that something is seriously wrong.",
+    note:"Pay attention to colour and number. A child describing 'lots of little white clouds' suggests a busy mind. A 'big dark cloud' suggests a specific worry. An 'overcast sky' suggests a more general low mood. These distinctions help you calibrate your response.",
+    goal:"Normalise these feelings, remind the child they will pass, and encourage positive action.",
+    signs:["Still able to function well but with low mood","Flat or less energetic than usual","Frustrated, irritable or grumpy","More easily distracted or less enthusiastic"],
+    reasons:["Minor social upsets — a disagreement with a friend or sibling","Worrying about homework or a test","Being told off for misbehaving","Tiredness or poor sleep","A minor disappointment or frustration","General low mood or feeling flat"],
+    strategies:[
+      {name:"Normalise the Feeling",
+        what:"Help the child understand that it's okay to feel this way. Clouds are a normal part of life — they come and go and the sun will always come out again. Your job here is not to fix the feeling but to validate it and take away any sense that something is wrong with them for having it.",
+        why:"By normalising difficult emotions, we can help children learn how to accept and process them in healthy ways. When children learn that difficult feelings are normal and temporary, they are less likely to be overwhelmed by them. This builds their emotional resilience by teaching children that even hard feelings are valid, manageable and passing.",
+        say:['"Thank you for telling me about your Passing Cloud."','"Clouds are part of the sky just like feelings are part of us."','"It\'s okay to feel a bit cloudy. We all do from time to time."','"Even when there are clouds, there\'s always sunshine above them."','"Sometimes clouds drift in for no reason — that\'s okay, they\'ll drift out again."','"I have some mornings when I feel Passing Clouds too — it\'s all part of life."'],
+        tip:"Sharing your own Passing Cloud — even small or invented ones — normalises the feeling and models the behaviour you're encouraging."},
+      {name:"Understand and Describe the Cloud",
+        what:"Gently help the child identify what might be causing or contributing to their Passing Cloud. If they can't think of a reason, ask them to describe it in their own way: the size, colour, weight or how many there are. There aren't right or wrong answers — the act of exploring the reason is enough.",
+        why:"Prompting children to think about the reason behind a feeling, or describe its shape and size, activates a different part of their brain — the logical thinking brain — rather than the emotional one. It helps children shift from being consumed by a feeling to reflecting on, understanding and processing it.",
+        say:['"Can you tell me what kind of cloud it feels like?"','"What colour is your Passing Cloud?"','"Is it a big grey cloud or a few fluffy white ones?"','"Did the cloud start when something happened, or did it just drift in?"','"It\'s okay not to know why, but it helps to talk about it."','"Sometimes we have lots of little clouds or one big one — how many clouds are there at the moment?"']},
+      {name:"Encourage Positive Action",
+        what:"Show the child that there are always things they can do — even small things — that might help bring the sunshine back or make the cloud feel lighter. Try to resist the urge to fix the feeling or the problem straight away. Instead, simply listen, calm and reassure them, then suggest gentle activities they can do to help.",
+        why:"This demonstrates to a child that they are not trapped by their feelings. Even when things feel cloudy, there is always something they can do. This builds forward-looking, action-oriented thinking and a sense of agency over their own emotional state.",
+        why2:"Research consistently shows that four things have a meaningful positive effect on children's mood: moving their body, being outside or in nature, connection with someone they trust, and gratitude — try asking: \"What are the three best parts of your day so far?\"",
+        say:['"Even when we\'re feeling cloudy there are things we can do to bring some sunshine out."','"We don\'t have to force the clouds to go away, but we can do things while they pass."','"What are some of the things that make you feel sunny? Is there one we could do?"','"Doing things with others helps the clouds pass. Is there someone you\'d like to spend some time with?"','"What are the three best parts of your day so far?"'],
+        tip:"If a child seems flat and can't think of anything, be directional rather than open-ended. 'Why don't we go and get some water and have five minutes outside' is easier to respond to than 'What do you want to do?'"},
+      {name:"Reflect When the Clouds Pass",
+        what:"When the clouds have passed and the child seems brighter, gently acknowledge the shift. Celebrate the sunnier feeling and use it as evidence that clouds really do pass — reinforcing this as something they can trust.",
+        why:"Anchoring children in their brighter moments builds emotional self-trust over time. It shows them that difficult feelings are temporary. Over time, this creates a building block of emotional regulation and self-trust.",
+        say:['"I\'m glad you\'re feeling sunnier — remember to trust yourself that all clouds pass eventually."','"Remember when you felt that cloud earlier? Now you\'re feeling sunny again — that\'s proof they always move on."','"Even when the sky is grey, the sun is always above it waiting to come out."','"I\'m so proud of you for getting through those clouds."','"See? The sun is coming out again."','"Clouds are always moving, just like feelings."']}
+    ],
+    escalation:"Most Passing Clouds will pass on their own. That is the whole point. You do not need to report every cloudy moment. But if a child has been telling you they are feeling cloudy for several days running, or if the reason behind their cloud concerns you, trust your instinct and mention it to their class teacher or pastoral lead. A quick, casual word is all it takes. You are not raising an alarm — just making sure someone with more context knows what you have noticed."
+  },
+
+  rain: {
+    name:"Rain", icon:"&#127783;&#65039;", descriptor:"Struggling",
+    gradient:"linear-gradient(160deg,#103858 0%,#1E5880 45%,#3A7AA8 100%)",
+    heroText:"#ffffff",
+    stratGradient:"linear-gradient(135deg,#1A5278 0%,#2E72A0 100%)",
+    stratText:"#ffffff",
+    stratZoneLabelColor:"#1A3A5A",
+    meaning:"Rain represents a more intense or persistent feeling of being low, weighed down or distressed. A child in Rain can still function to some degree — still coming to school, still getting through the day. But daily life seems more difficult and they may be operating with less joy and energy. It may seem like they are just coping.",
+    note:"The most important indicator to pay attention to is direction. One or two rainy days every now and then is perfectly normal. It is when a child is expressing Rainy feelings consistently over many days without them lifting that it becomes a stronger signal they need more support.",
+    misreport:"Sometimes children may report Passing Clouds as Rain due to the intensity of their feelings in the moment. Try to investigate the reason behind their feeling and check in with them again to see if things have improved. Let other staff members know, and ask them if they have noticed any improvement in mood.",
+    goal:"Provide connection, comfort and understanding. Show the child they do not have to stand in the rain alone — and make sure the right people know what you've noticed.",
+    signs:["Social withdrawal — not wanting to play, talk or join in as they usually would","Decreased engagement across school life, including classwork and general participation","Resistance (but not refusal) to attending school or social situations","Loss of interest in specific activities they usually enjoy","Frequent worry, fear or separation anxiety","Increased irritability, tearfulness or emotional outbursts","Difficulty concentrating","Generally seems flat, heavy or like they are just going through the motions","Physical complaints with no obvious cause such as headaches or stomach-aches","Disturbed sleep"],
+    reasons:["Overwhelmed with stress or worry","Family bereavement","Parental separation","Bullying","A build-up of smaller stressors","Multiple distressing events occurring over time"],
+    strategies:[
+      {name:"Praise the Courage to Share",
+        what:"When children tell us they are feeling Rainy, it takes a lot of courage to do so. Acknowledge the bravery it took and reinforce that telling you was the right thing to do. Your reaction to this moment can influence how they feel about sharing in future.",
+        why:"Sometimes it's hard to admit when we are struggling and ask for help, for fear of being a burden or out of guilt. This simple positive reinforcement demonstrates to children that sharing their feelings — both the good and the bad — is always a good thing to do, making them far more likely to do so in the future.",
+        say:['"Thank you so much for telling me, you did the right thing."','"I\'m proud of you for telling me how you\'re feeling."','"It isn\'t always easy to say when we\'re feeling Rainy. I\'m really glad you told me."','"You don\'t have to have all the words, just telling me is enough."','"When we tell others about our Rain, they can help. I\'m so glad you did."','"No one deserves to stand in the rain on their own. Now we can find shelter together."']},
+      {name:"Calm Activities Together Provide Shelter",
+        what:"Our strategy is to increase a child's sense of belonging and feelings of support. To do this you can do a calm activity with them, or you can encourage some of their classmates and friends to include them and do a group activity together.",
+        why:"Rainy emotions can feel too big for children to make sense of. But they do understand the power of presence — the safety and comfort of having someone with them. Gentle activities together give the child something to focus on while their nervous system settles, without the pressure of needing to articulate or resolve anything.",
+        say:['"You don\'t have to talk if you don\'t want to — we can just hang out together for a bit."','"Would you like to do something quiet together for a few minutes?"','"I\'m not going anywhere — I\'m right here with you."','"Rainy days need a bit of extra warmth. Let\'s find a quiet spot."','"We don\'t have to stand in the rain on our own — let\'s find some shelter together."'],
+        tip:"If the child seems flat or disengaged, don't ask open-ended questions like 'What do you want to do?' — they may not feel like doing anything. Be more directional: 'Let's go and sit somewhere quiet for a bit.'"},
+      {name:"Explore What's Behind the Rain",
+        what:"Gently help the child reflect on what might be contributing to their Rainy feeling to help you understand. They may not know why they feel the way they do, and that is fine. You may not get an answer beyond just the feeling itself, and that's okay too.",
+        why:"Children often feel overwhelmed by emotions they don't fully understand. Even just beginning to think about possible causes helps them make sense of their experience. It activates the thinking brain and gently reduces the grip of the emotional one.",
+        say:['"Can you think of when the Rain started?"','"How long have you been feeling this way?"','"Is it a heavy rain or more of a light drizzle kind of feeling?"','"You don\'t have to know why, but if anything comes to mind, I\'m here to listen."','"Is there anything at school or at home that might be making things feel harder at the moment?"','"You don\'t have to tell me right now. Sometimes it helps to wait until the sky clears a bit."'],
+        tip:"If a child is in the middle of an intense feeling, wait until that moment has passed then gently revisit. Their thinking brain is more available once the emotional intensity has settled."},
+      {name:"Simply Validate and Empathise",
+        what:"Simply empathising and offering words of comfort or understanding is enough. Gently remind the child that this won't last forever and offer steady reassurance that the rain always clears. Even if you can only listen and empathise in the moment — that is enough. Let someone else know so that they can also support the child.",
+        why:"When children are in a prolonged low period, it can feel permanent. Gentle, consistent reassurance helps them hold on and keeps the door open for connection and support. Validating a child's emotions reduces any shame or confusion they might be feeling — it tells them: what you are feeling makes sense, you are not wrong for feeling it, and you are not alone in it.",
+        say:['"That sounds really hard. I\'m sorry you\'re feeling that way."','"It\'s okay to feel like this — you\'re not doing anything wrong."','"I can understand why that would feel Rainy."','"That makes sense — I think I\'d feel that way too."','"You can use any words you like. I\'m just here to listen."','"It may feel like heavy rain right now, but it will pass and I\'ll be here until it does."','"I\'m not going anywhere. We\'ll get through this together."']}
+    ],
+    escalation:"Don't panic if a child is occasionally feeling Rainy, but keep a note of how often and how long they are telling you they feel Rainy. If a child is expressing Rainy feelings consistently over several days, or if you are concerned about their wellbeing, escalate to your school's pastoral lead or designated safeguarding lead. You do not need to manage this alone — your role is to notice, respond warmly in the moment, and ensure the right people are informed."
+  },
+
+  storm: {
+    name:"Storm", icon:"&#9928;&#65039;", descriptor:"Crisis",
+    gradient:"linear-gradient(160deg,#05101E 0%,#0E2040 45%,#1A3562 100%)",
+    heroText:"#ffffff",
+    safeguarding:"&#9888;&#65039; If a child expresses any thoughts of self-harm or suicide, follow your school's safeguarding process immediately. Do not try to manage this alone.",
+    stratGradient:"linear-gradient(135deg,#0E2040 0%,#1E3A6A 100%)",
+    stratText:"#ffffff",
+    stratZoneLabelColor:"#1A2E50",
+    meaning:"A Storm means that a child is in crisis. They may have been experiencing persistent and intense feelings of distress that are not passing and are significantly affecting their ability to function. This is a child who is struggling in a way that requires immediate attention and support.",
+    note:"What matters most is how long a child remains in Storm and whether it is passing or persisting. A single stormy moment — such as an intense reaction to something significant — is not automatically a sign of a deeper crisis. But if a child has been in Storm for multiple days, or you are witnessing a severe and sustained response, this is a signal that formal support is needed.",
+    goal:"Calm and stabilise first. During the worst of a Storm, a child's brain is in survival mode. Your goal is not to reason, explain or solve. It is to provide safety, presence and calm until the intensity passes and support arrives.",
+    signs:["Extreme and unexpected behavioural reactions: outbursts, aggression, complete shutdown","Unusual thinking patterns and disorganised thinking from their usual self","Severe and sustained social withdrawal or isolation","Refusal to attend school with severe distress at any attempt","Expressions of hopelessness, worthlessness or not wanting to be here","Total disengagement from previously enjoyed activities","Persistent, intense emotions that are very difficult to regulate","Severe anxiety or very low mood lasting multiple days","Significant disruption to eating or sleeping patterns","Self-harming behaviour or expressions of wanting to hurt themselves","Unexplained and recurrent injuries or bruising"],
+    reasons:["Traumatic loss or bereavement","Severe, prolonged or online bullying","Cumulative pressure with no access to trusted support","Cumulative adversity across multiple areas of their life","Significant family breakdown — divorce or disruption","Parent mental health crisis or domestic abuse","Severe or acute adverse childhood experiences: abuse, neglect or witnessing violence"],
+    strategies:[
+      {name:"Become a Calming Presence",
+        what:"Bring yourself physically to the child's level — beside them, get on the floor with them if needed, or simply be still and close. You do not need to say much. Your calm presence is the intervention. Make it clear in simple, calm words that they are safe and that you are not going anywhere.",
+        why:"When a child is in crisis, complex language is hard to process. Short, simple reassurance delivered calmly alongside physical presence communicates safety directly to the nervous system. Children in crisis borrow the emotional state of the adults around them — meaning your calmness actively helps regulate their own.",
+        say:['"I\'m right here. You\'re safe."','"You don\'t have to say anything. I\'m staying right here with you."','"I\'ve got you. We\'re going to get through this together."','"You\'re not on your own, I\'m here."','"We don\'t have to do anything right now. I\'m just going to stay with you for a while."'],
+        tip:"Before you engage, take a moment to slow your breathing and soften your voice. A child in crisis responds to your emotional state before they respond to your words."},
+      {name:"Use Grounding Techniques to Calm the Storm",
+        what:"Use breathing or sensory grounding techniques to help shift a child's attention from internal chaos to the external world, bringing them back to the present moment.",
+        why:"During severe distress, a child can feel completely trapped inside their own emotions. Grounding techniques interrupt this by giving the mind a simple external task to focus on that engages the senses and gently reactivates the thinking brain.",
+        techniques:[
+          {name:"Box / Square Breathing",desc:"Inhale for 4 seconds — Hold for 4 — Exhale for 4 — Hold for 4. Repeat."},
+          {name:"5-4-3-2-1 Grounding",desc:"Name 5 things you can see, 4 you can hear, 3 you can feel, 2 you can smell, 1 you can taste."},
+          {name:"Counting Colours and Shapes",desc:"Ask the child to spot how many objects of a certain colour or shape they can find around them, then change and keep going."}
+        ],
+        say:['"Before we do anything else, let\'s both focus on our breathing for a bit."','"Try this with me: big breath in, and a long slow breath out. Let\'s do it together."','"Breathe in while I count to four. Now slowly out."','"Can you find five things you can see in this room? Tell me what they are."','"How many rectangles can you spot in this room?"','"Let\'s see who can spot the most things that are green."'],
+        tip:"Don't offer too many options at once. Pick one technique and guide them through it gently. If one isn't working, try another or wait a moment and try again."},
+      {name:"Find Their Shelter",
+        what:"Find a place, a person, or an activity that makes the child feel safe. If you ask them and they can tell you, go there together or bring that thing to them. If they can't answer, suggest a calm and comfortable spot and go with them.",
+        why:"Having a go-to source of comfort gives a child a sense of control during a moment when everything feels uncontrollable. Over time, identifying a shelter becomes part of a child's own toolkit for managing their most difficult moments.",
+        say:['"If you could be anywhere right now, where would you be?"','"Is there a friend who normally makes you feel better? Shall we go and see them?"','"Let\'s find somewhere quiet and comfortable — you lead the way."','"Is there someone you\'d like to be with right now?"','"Let\'s just find a safe spot and shelter together until this stormy bit passes."']},
+      {name:"Reassure: The Storm Will Pass",
+        what:"Gently and repeatedly reassure the child that what they are feeling will not last forever. Acknowledge that things must be difficult right now and that it's okay to feel how they do. Hold firm on the truth that storms always pass.",
+        why:"When a child is in crisis, they often cannot imagine feeling any different. The storm feels permanent. Gentle, steady reassurance that this will end — and that you will be there until it does — gives them something to hold onto when their own resources are exhausted.",
+        say:['"This storm feels really big right now, but I promise it won\'t last forever."','"Just like storms outside, they all end. This one will too."','"It\'s okay to let it out. You\'re safe. I\'m here. That\'s all that matters right now."','"I\'m not going anywhere. We\'ll get through this together."','"You don\'t have to feel better right now. Just take it one breath at a time."']},
+      {name:"After the Storm",
+        what:"After an intense or distressing episode, take a moment to remind them how well they have done by getting through it. If they are ready, you can both slowly begin to reflect together by asking curious, open-ended questions. You can also ask them what helps when they are feeling Stormy — like their favourite safe space, activity or person — so that you can be prepared if it happens again. This is also the moment to ensure your pastoral lead or safeguarding lead has been informed.",
+        why:"Recognising the courage it takes to get through a severe emotional episode creates the crucial understanding that struggles are not wrong or a sign of weakness — but something that proves how strong you are to get through. Reflecting calmly afterwards also helps remind them that, even though things may still be tough, the worst parts of the Storm do get better.",
+        say:['"You\'ve just been through something really hard and you got through it. I want you to know how brave that was."','"I\'m so proud of you."','"When you\'re ready, can you tell me what the Storm felt like?"','"Is there anything that helped, even just a little bit?"','"Is there anything we could have ready for next time, so it feels a bit less overwhelming?"','"You don\'t have to answer anything now. I just want you to know I\'m here, even now the Storm has passed."']}
+    ],
+    escalation:"A child expressing Storm-level distress requires immediate escalation to your school's designated safeguarding lead or pastoral lead. Do not try to manage this alone. Your role is to stay calm, stay present and ensure the child is safe while support is on its way."
+  }
+};
+
+var ORDER = ["sunny","clouds","rain","storm"];
+
+// Build home state cards
+var grid = document.getElementById("state-grid");
+ORDER.forEach(function(id){
+  var s = D[id];
+  var card = document.createElement("div");
+  card.className = "state-card";
+  card.style.background = s.gradient;
+  card.style.color = s.heroText;
+  card.innerHTML =
+    '<div class="s-icon">'+s.icon+'</div>'+
+    '<div class="s-name">'+s.name+'</div>'+
+    '<div class="s-descriptor">'+s.descriptor+'</div>'+
+    '<div class="s-chevron">&#8250;</div>';
+  card.addEventListener("click", function(){ showState(id); });
+  grid.appendChild(card);
+});
+
+// Build nav tiles
+document.getElementById("nav-tiles").innerHTML =
+  '<div class="nav-tile" onclick="showScreen(\'howworks-screen\')">'+
+    '<div><div class="nav-tile-title">How My Sky Works</div>'+
+    '<div class="nav-tile-sub">The essentials, in one place</div></div>'+
+    '<div class="nav-tile-chevron">&#8250;</div>'+
+  '</div>'+
+  '<div class="nav-tile" onclick="showScreen(\'whyworks-screen\')">'+
+    '<div><div class="nav-tile-title">Why My Sky Works</div>'+
+    '<div class="nav-tile-sub">The skills and science behind it</div></div>'+
+    '<div class="nav-tile-chevron">&#8250;</div>'+
+  '</div>'+
+  '<div class="nav-tile coming-soon">'+
+    '<div><div class="nav-tile-title">Staff Wellbeing</div>'+
+    '<div class="nav-tile-sub">Looking after each other</div></div>'+
+    '<div class="coming-soon-badge">Coming soon</div>'+
+  '</div>';
+
+function hideSplash(){
+  var sp = document.getElementById("splash");
+  sp.classList.add("fade-out");
+  setTimeout(function(){ sp.classList.remove("active"); showScreen("home"); }, 480);
+}
+
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(function(s){ s.classList.remove("active"); });
+  document.getElementById(id).classList.add("active");
+  if(id !== "state-screen") document.body.style.background = "linear-gradient(160deg,#B8D8F0 0%,#D4ECF8 50%,#EDF6FD 100%)";
+  window.scrollTo(0,0);
+}
+
+function showHome(){ showScreen("home"); }
+
+var activeRefs = {};
+
+function showState(id){
+  var s = D[id];
+  var tc = s.heroText;
+  activeRefs = {};
+  document.body.style.background = s.gradient;
+  document.getElementById("state-header-zone").style.background = s.gradient;
+  document.getElementById("ref-strip-zone").style.color = tc;
+
+  // HEADER
+  var hdr = '';
+  hdr += '<div class="hdr-back" style="color:'+tc+'" onclick="showHome()">&#8592; Back</div>';
+  hdr += '<div class="hdr-clearfix"></div>';
+  hdr += '<div class="hdr-icon">'+s.icon+'</div>';
+  hdr += '<div class="hdr-name" style="color:'+tc+'">'+s.name+'</div>';
+  hdr += '<div class="hdr-descriptor-pill">'+s.descriptor+'</div>';
+  hdr += '<div class="hdr-body">';
+  hdr += '<p class="hdr-meaning" style="color:'+tc+'">'+s.meaning+'</p>';
+  if(s.note) hdr += '<div class="hdr-note" style="color:'+tc+'">&#128161; '+s.note+'</div>';
+  if(s.safeguarding) hdr += '<div class="hdr-safeguarding" style="color:'+tc+'">'+s.safeguarding+'</div>';
+  if(s.misreport) hdr += '<div class="hdr-misreport" style="color:'+tc+'">&#128161; '+s.misreport+'</div>';
+  hdr += '<div class="hdr-goal"><div class="hdr-goal-label" style="color:'+tc+'">Your goal</div><div class="hdr-goal-text" style="color:'+tc+'">'+s.goal+'</div></div>';
+  hdr += '</div>';
+  document.getElementById("state-header").innerHTML = hdr;
+
+  // REF STRIP
+  var strip = '';
+  strip += '<div class="ref-strip-btn" style="color:'+tc+'" onclick="toggleRef(\'signs-'+id+'\')">'+
+    '<span class="ref-strip-label">Signs to Spot</span>'+
+    '<span class="ref-strip-toggle" id="rtoggle-signs-'+id+'">+</span>'+
+  '</div>';
+  if(s.reasons){
+    strip += '<div class="ref-strip-btn" style="color:'+tc+'" onclick="toggleRef(\'reasons-'+id+'\')">'+
+      '<span class="ref-strip-label">Possible Reasons</span>'+
+      '<span class="ref-strip-toggle" id="rtoggle-reasons-'+id+'">+</span>'+
+    '</div>';
+  }
+  document.getElementById("ref-strip").innerHTML = strip;
+  document.getElementById("ref-strip").style.color = tc;
+
+  // REF PANELS
+  var panels = '';
+  if(s.signs){
+    panels += '<div class="ref-panel" id="rpanel-signs-'+id+'" style="color:'+tc+'">'+
+      s.signs.map(function(x){ return '<div class="ref-item"><div class="ref-dot"></div>'+x+'</div>'; }).join("")+
+    '</div>';
+  }
+  if(s.reasons){
+    panels += '<div class="ref-panel" id="rpanel-reasons-'+id+'" style="color:'+tc+'">'+
+      s.reasons.map(function(x){ return '<div class="ref-item"><div class="ref-dot"></div>'+x+'</div>'; }).join("")+
+    '</div>';
+  }
+  document.getElementById("ref-panels").innerHTML = panels;
+
+  // STRATEGIES ZONE
+  var stc = s.stratText;
+  var zone = '<div class="strat-label" style="color:'+s.stratZoneLabelColor+'">Strategies</div>';
+  s.strategies.forEach(function(st,i){
+    zone += buildStrat("st-"+id+"-"+i, st, s);
+  });
+  if(s.escalation){
+    zone += '<div class="escalation-box" style="color:'+s.stratZoneLabelColor+'"><div class="esc-label">When to Escalate</div><div class="esc-text">'+s.escalation+'</div></div>';
+  }
+  document.getElementById("strategies-zone").innerHTML = zone;
+
+  // Wire strategy toggles
+  document.querySelectorAll(".strat-card-hdr").forEach(function(el){
+    el.addEventListener("click", function(){
+      var b = document.getElementById(el.getAttribute("data-body"));
+      var t = el.querySelector(".strat-card-toggle");
+      b.classList.toggle("open");
+      t.textContent = b.classList.contains("open") ? "−" : "+";
+    });
+  });
+
+  showScreen("state-screen");
+}
+
+function toggleRef(refId){
+  var panel = document.getElementById("rpanel-"+refId);
+  var toggle = document.getElementById("rtoggle-"+refId);
+  if(!panel) return;
+  panel.classList.toggle("open");
+  toggle.textContent = panel.classList.contains("open") ? "−" : "+";
+}
+
+function buildStrat(id, st, s){
+  var bg = s.stratGradient;
+  var tc = s.stratText;
+  var isLight = tc === "#082030" || tc === "#3A2A00";
+  var phraseBg = isLight ? "rgba(255,255,255,0.45)" : "rgba(255,255,255,0.12)";
+  var tipBg = isLight ? "rgba(0,0,0,0.06)" : "rgba(0,0,0,0.18)";
+
+  var inner = '<div class="strat-micro" style="color:'+tc+'">What to do</div><p class="strat-text" style="color:'+tc+'">'+st.what+'</p>';
+  inner += '<div class="strat-micro" style="color:'+tc+'">Why it helps</div><p class="strat-text" style="color:'+tc+'">'+st.why+'</p>';
+  if(st.why2) inner += '<p class="strat-text" style="color:'+tc+';font-style:italic;margin-top:8px;opacity:0.8">'+st.why2+'</p>';
+  if(st.techniques){
+    inner += '<div class="strat-micro" style="color:'+tc+'">Techniques</div>';
+    st.techniques.forEach(function(t){
+      inner += '<div class="strat-technique" style="background:'+phraseBg+';color:'+tc+'"><div class="tech-name">'+t.name+'</div><div class="tech-desc">'+t.desc+'</div></div>';
+    });
+  }
+  if(st.say && st.say.length){
+    inner += '<div class="strat-micro" style="color:'+tc+'">What you can say</div>';
+    st.say.forEach(function(p){ inner += '<div class="strat-phrase" style="background:'+phraseBg+';color:'+tc+'">'+p+'</div>'; });
+  }
+  if(st.tip) inner += '<div class="strat-tip" style="color:'+tc+';background:'+tipBg+'">&#128161; '+st.tip+'</div>';
+
+  return '<div class="strat-card" style="background:'+bg+'">'+
+    '<div class="strat-card-hdr" data-body="sb-'+id+'">'+
+      '<span class="strat-card-name" style="color:'+tc+'">'+st.name+'</span>'+
+      '<span class="strat-card-toggle" style="color:'+tc+'">+</span>'+
+    '</div>'+
+    '<div class="strat-card-body" id="sb-'+id+'">'+inner+'</div>'+
+  '</div>';
+}
+</script>
+</body>
+</html>
